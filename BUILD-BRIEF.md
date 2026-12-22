@@ -102,7 +102,7 @@ For the test site:
 4. Permission for Claude to push to the `main` branch of `shotspeed-builds`, which is where the updater looks
 5. A Claude cloud environment `CannonPulse` that can open those two addresses, so the real site can be tested
 
-Jeff adds one GitHub webhook himself, with steps given in the chat. Until then the 5-minute check installs each build. The default workers.dev addresses are switched off.
+Jeff added the GitHub webhook himself. The 5-minute check is the backup. The default workers.dev addresses are switched off.
 
 Later, asked again first: live Worker `cannonpulse`, live database `cannonpulse`, https://cannonpulse.shotpulse.app, a daily problem-reports task, and a line in the weekly health check.
 

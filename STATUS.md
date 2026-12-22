@@ -17,7 +17,7 @@ How to check: https://cannontest.shotpulse.app/api/health shows the build. https
 | Worker | `cannonpulse-updater` | bindings `TEST_DB`, secret `HOOK_SECRET`; timer `*/5 * * * *` |
 | Database (D1) | `cannonpulsetest` | id `0c4820e6-f3d3-4788-800c-cb59cf5848a8` |
 
-workers.dev addresses are off for both. The Claude cloud environment `CannonPulse` may open those two addresses.
+workers.dev addresses are off for both. Jeff added the GitHub webhook on Dec 22 2026. To check it: after a push to `main`, `lastCheck` on the updater page changes within seconds. The 5-minute timer is the backup. The Claude cloud environment `CannonPulse` may open those two addresses.
 
 ## Newest files
 - `source/`: all source and tests. `test/`: the installed build. `BUILD-BRIEF.md`: the approved plan. `README.md`: how it works and how to ship.
@@ -46,12 +46,11 @@ How often made-up shots were caught (60 each, the rest said "Didn't catch that")
 | Loud music | 8 |
 | Strong wind | 5 |
 
-**Not tested:** a real iPhone microphone, real shots (wrist and backhand most of all), real slow-motion videos, VoiceOver itself, the GitHub webhook.
+**Not tested:** a real iPhone microphone, real shots (wrist and backhand most of all), real slow-motion videos, VoiceOver itself.
 
 ## Waiting on Jeff
-1. Add the GitHub webhook (steps are in the chat). Until then the 5-minute check installs each build.
-2. The rink test: ten of each type from 33 ft and 50 ft, and a few checked in slow motion.
-3. Yes or no to Stage 2.
+1. The rink test: ten of each type from 33 ft and 50 ft, and a few checked in slow motion.
+2. Yes or no to Stage 2.
 
 Pass marks: slap and snap at least 8 of 10 caught, video checks within 5%, no made-up speeds.
 
