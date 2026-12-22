@@ -145,6 +145,9 @@ const keep = f => ({ L: +f.L.toFixed(1), p: f.p.map(x => +x.toFixed(1)), ok: f.o
 const alike = T => unlike(T.stick, T.boards) < 1 && Math.abs(T.stick.L - T.boards.L) < 6;
 
 /* Judge: fed hits as they are heard, calls done({kind:'shot'|'miss'|'test', ...}) */
+/* limits in dB, and SAME as a share of the speed. Set from thousands of made-up shots: stricter means more "Didn't catch that".
+   RIVAL 6 was tried: it lost 2 in 10 good shots in wind and did not help much. */
+const ECHO = 5, BOUNCE = 5, TAP = 9, RIVAL = 4, SAME = 0.015;
 class Judge {
   constructor(ear, g, T, done) { this.ear = ear; this.g = g; this.T = T; this.done = done; this.hits = []; this.log = []; this.due = null; this.wait = null; this.dead = 0; this.calm = 0;
     this.max = gapFor(MIN_KMH, g) * ear.sr; this.min = gapFor(MAX_KMH, g) * ear.sr; this.sr = ear.sr; }
@@ -154,7 +157,7 @@ class Judge {
     f.cs = unlike(f, this.T.stick); f.cb = unlike(f, this.T.boards); f.S = f.cs <= LIKE; f.B = f.cb <= LIKE && f.cb <= f.cs + 0.3;
     if (f.S && !alike(this.T) && f.cs > f.cb + 1.5) f.S = false;
     this.hits.push(f); this.hits = this.hits.filter(h => h.at > f.at - this.max - this.sr); this.log.push(f); this.log = this.log.filter(h => h.at > f.at - 5 * this.sr);
-    if (f.B && this.hits.some(h => h.S && f.at - h.at >= this.min && f.at - h.at <= this.max)) { const at = f.at + (f.cb <= 1 ? 0.35 : 0.8) * this.sr; if (!this.due || at > this.due) this.due = at; }
+    if (f.B && this.hits.some(h => h.S && f.at - h.at >= this.min && f.at - h.at <= this.max)) { const at = f.at + (f.cb <= 1 ? 0.5 : 0.8) * this.sr; if (!this.due || at > this.due) this.due = at; }
     if (f.S && f.L >= this.T.stick.L - 8 && f.at > this.calm) this.wait = { f, till: f.at + this.max + 0.15 * this.sr };
   }
   tick() {
@@ -175,16 +178,18 @@ class Judge {
   _pick() {
     const sr = this.sr, H = this.hits;
     /* an echo or a bounce: soon after the same kind of sound and not louder than it */
-    const B = H.filter(h => h.B && !H.some(e => e.B && e.at < h.at && h.at - e.at < 0.35 * sr && e.L >= h.L - 1 && e.cb <= h.cb + 0.4));
-    let S = H.filter(h => h.S && !H.some(e => e.S && e.at < h.at && h.at - e.at < 0.25 * sr && e.L >= h.L + 1));
-    S = S.filter(h => h.L > this.T.stick.L - 3 || !S.some(e => e.at > h.at && e.L >= h.L + 6 && e.L <= this.T.stick.L + 4 && B.some(b => b.at - e.at >= this.min && b.at - e.at <= this.max)));   // taps before the shot are quieter than the shot
+    const B = H.filter(h => h.B && !H.some(e => e.B && e.at < h.at && h.at - e.at < 0.35 * sr && e.L >= h.L + BOUNCE && e.cb <= h.cb + 0.4));
+    let S = H.filter(h => h.S && !H.some(e => e.S && e.at < h.at && h.at - e.at < 0.25 * sr && e.L >= h.L + ECHO));   // a real echo is a lot quieter; one nearly as loud is a second stick
+    S = S.filter(h => h.L > this.T.stick.L - 3 || !S.some(e => e.at > h.at && e.L >= h.L + TAP && e.L <= this.T.stick.L + 4 && B.some(b => b.at - e.at >= this.min && b.at - e.at <= this.max)));   // taps before the shot are quieter than the shot
     const P = []; for (const s of S) for (const b of B) { const gap = b.at - s.at; if (gap >= this.min && gap <= this.max) P.push({ s, b, c: s.cs + b.cb, v: kmh(gap / sr, this.g) }); }
     if (!P.length) { const fast = S.some(s => B.some(b => { const v = b.at > s.at ? kmh((b.at - s.at) / sr, this.g) : null; return v > MAX_KMH && v < 400 && s.cs < 1.5 && b.cb < 1.5; })); return { kind: 'miss', why: fast ? 'fast' : 'one', s: S[0] || H[0] }; }
-    P.sort((a, b) => a.c - b.c); const t = P[0], o = P.find(q => Math.abs(q.v - t.v) / t.v > 0.04 && q.c < t.c + 1.5);
+    P.sort((a, b) => a.c - b.c); const t = P[0], o = P.find(q => Math.abs(q.v - t.v) / t.v > SAME && q.c < t.c + 1.5);
     if (o) return { kind: 'miss', why: 'many', s: S.reduce((a, b) => (b.at < a.at ? b : a)) };
+    /* a hit that sounds like the stick and the boards at once is two hits on top of each other, from two people shooting: the start could be either one */
+    if ((t.b.S || t.s.B) && !alike(this.T)) return { kind: 'miss', why: 'many', s: t.s };
     /* the boards must be the loudest thing since the puck could have got there; if not, the real hit may be the one we skipped */
     const top = at => this.ear.between(at, at + 0.012 * sr), from = Math.max(t.s.at + this.min, t.s.at + 0.03 * sr);
-    if (this.ear.between(from, t.b.at - 0.004 * sr) > top(t.b.at) - 2) return { kind: 'miss', why: 'many', s: t.s };
+    if (this.ear.between(from, t.b.at - 0.004 * sr) > top(t.b.at) - RIVAL) return { kind: 'miss', why: 'many', s: t.s };
     /* both hits must stand well above whatever else was going on, and start clearly */
     const a0 = t.s.at - 2.5 * sr, z0 = t.s.at - 0.02 * sr, up = Math.min(this.ear.above(t.s.at, a0, z0), this.ear.above(t.b.at, a0, z0));
     if (up < 8 || Math.min(t.s.clear, t.b.clear) < 5) return { kind: 'miss', why: 'noisy', s: t.s };
