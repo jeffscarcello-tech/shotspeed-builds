@@ -1,6 +1,6 @@
 # CannonPulse: build brief
 
-Status: **waiting for Jeff's yes.** Nothing is built and nothing is created in Cloudflare yet.
+Status: **plan approved Dec 22 2026.** Stages 0 and 1 are built and on the test site. Stage 2 waits for Jeff's yes after the rink test. See `STATUS.md`.
 
 A phone web app that measures how hard a kid shoots, with no radar gun. The phone hears the stick hit the puck, then the puck hit the boards, and works out the speed from the distance. It is for a family to compete on, so a wrong number is worse than no number.
 
@@ -9,7 +9,8 @@ A phone web app that measures how hard a kid shoots, with no radar gun. The phon
 |---|---|
 | Name | CannonPulse. The repo stays `shotspeed-builds` |
 | Where it's used first | An outdoor rink, 72 ft (22 m) long, with plywood on the end wall |
-| Marks moved by hand | My pick, Jeff to confirm: the shot stays in that player's history with a "fixed by hand" tag, but never counts for bests, trophies or boards |
+| Marks moved by hand | The shot stays in that player's history with a "fixed by hand" tag, but never counts for bests, trophies or boards (approved with the plan) |
+| Logo | Logo 3, the scoreboard (`logo-options/`) |
 | Sign-in | No email. Nicknames only, with a backup code to move to a new phone |
 | Boards | One code per group (Family, Friends). The owner can remove people or change the code. No public list |
 | Wild readings | Over 180 km/h never counts. A shot far above a player's best waits until a second one comes close |
@@ -93,15 +94,15 @@ Made-up sound files with known gaps, played through the real page as a fake micr
 
 Every copied file starts with a line saying where it came from. The other apps are only read, never changed.
 
-## Resources to create (needs Jeff's yes)
-Now, for the test site:
+## Resources (approved and created Dec 22 2026)
+For the test site:
 1. Cloudflare Worker `cannonpulsetest`, at https://cannontest.shotpulse.app
 2. Cloudflare database (D1) `cannonpulsetest`
 3. Cloudflare Worker `cannonpulse-updater`, at https://cannon-updater.shotpulse.app, checking every 5 minutes, with one secret (`HOOK_SECRET`)
 4. Permission for Claude to push to the `main` branch of `shotspeed-builds`, which is where the updater looks
 5. A Claude cloud environment `CannonPulse` that can open those two addresses, so the real site can be tested
 
-Jeff adds one GitHub webhook himself, with steps given in the chat. The default workers.dev addresses are switched off.
+Jeff adds one GitHub webhook himself, with steps given in the chat. Until then the 5-minute check installs each build. The default workers.dev addresses are switched off.
 
 Later, asked again first: live Worker `cannonpulse`, live database `cannonpulse`, https://cannonpulse.shotpulse.app, a daily problem-reports task, and a line in the weekly health check.
 
