@@ -52,9 +52,10 @@ How often made-up shots were caught (60 each, the rest said "Didn't catch that")
 1. Add the GitHub webhook (steps are in the chat). Until then the 5-minute check installs each build.
 2. The rink test: ten of each type from 33 ft and 50 ft, and a few checked in slow motion.
 3. Yes or no to Stage 2.
-4. Yes or no to adding the test site to the "Weekly app health check".
 
 Pass marks: slap and snap at least 8 of 10 caught, video checks within 5%, no made-up speeds.
+
+Decided Dec 22 2026: the test site is **not** added to the "Weekly app health check".
 
 ## Known, for Stage 2
 - Cloudflare adds its visitor-counting script to pages on shotpulse.app. Our page blocks it, so nothing is sent, but it logs an error. Fix in the next server version (c2): add `no-transform` to the page's Cache-Control, and check the page still arrives compressed. Don't change the setting for the whole domain, ShotPulse uses it.
