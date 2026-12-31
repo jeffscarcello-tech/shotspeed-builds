@@ -28,6 +28,7 @@ A phone web app that measures hockey shot speed by sound: the stick hit, then th
 | `test/` | The build the test site installs: `app.json` and `build.txt` |
 
 ## Build, test, ship
+- **What's new** (Dec 31 2026): every new version needs an entry at the top of `source/news.json`: none to three short, plain lines on what users can now do or what is fixed. Behind-the-scenes changes: leave the list empty (`"t": []`). The build stops when the entry is missing. The lines show above Update now, and once after updating (`source/whatsnew.js`); new people see nothing. No server part: the build adds the lines to the end of `sw.js`, and an older page reads them there. Test: `node source/tests/browser/whatsnew.test.mjs`; the other tests switch the list off.
 1. Change `source/` only. Give `source/version.json` a new build name: `can-<date><letter>`.
 2. `node source/build.mjs` writes `dist/`.
 3. `node source/tests/all.mjs` builds and runs every test, about 2 minutes. `STEP=0` to `4` runs one part.
@@ -47,5 +48,6 @@ Changing a Worker's own code does not go through GitHub. Upload it with `keep_bi
 | `tests/browser/tour.mjs` | Every screen at 375, 393, 430 and 1280 px, both ways up, both themes, fake notch, Large and Largest text |
 
 ## Recent changes
+- Dec 31 2026, `can-20261231a` (v0.1.1): **what's new**. Up to three plain lines above Update now, and once after updating.
 - Dec 22 2026, `can-20261222b` (v0.1): two people shooting at almost the same time could give a mixed-up speed. Limits for echoes, bounces, taps and rival hits are stricter. The rink steps now say one shooter at a time.
 - Dec 22 2026, `can-20261222a` (v0.1): first build. Test page that times a shot by sound.

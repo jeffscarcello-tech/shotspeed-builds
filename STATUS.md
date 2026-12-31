@@ -1,11 +1,11 @@
 # CannonPulse: status
 
-Last updated: Dec 22 2026. Stages 0 and 1 are done and on the test site. **Stopped for Jeff's rink test. Stage 2 starts only after his yes.**
+Last updated: Dec 31 2026. Stages 0 and 1 are done and on the test site. **Stopped for Jeff's rink test. Stage 2 starts only after his yes.**
 
 ## Installed
 | Site | Address | App build | Server |
 |---|---|---|---|
-| Test | https://cannontest.shotpulse.app | can-20261222b (v0.1) | loader c1, updater u1 |
+| Test | https://cannontest.shotpulse.app | can-20261231a (v0.1.1: what's new list) | loader c1, updater u1 |
 | Live | later: https://cannonpulse.shotpulse.app | none | none |
 
 How to check: https://cannontest.shotpulse.app/api/health shows the build. https://cannon-updater.shotpulse.app shows the last install.

@@ -86,7 +86,7 @@ function render() {
   const m0 = ui.msg || (!s ? 'How hard can you shoot?' : !st.T ? 'One test shot first' : 'Ready when you are'), m1 = ui.msg ? ui.sub : !s ? 'Three quick steps, then shoot.' : !st.T ? 'It teaches the app how your stick and boards sound.' : 'Listening starts when you tap the button.';
   const num1 = /^\d/.test(ui.show);
   app.innerHTML = '<div class="top"><img class="tlogo" src="/icon.svg?v=' + APP.build + '" alt=""><h1>Cannon<b>Pulse</b></h1><button class="tbtn" id="bHow" aria-label="How to test it">?</button><button class="tbtn" id="bSett" aria-label="Settings">' + GEAR + '</button></div><div class="main">' +
-    (ui.upd ? '<div class="upd" role="status"><span>A new version is ready (' + esc(ui.upd) + ')</span><button id="bUpd">Update now</button></div>' : '') +
+    (ui.upd ? '<div class="upd wnb" role="status"><span>A new version is ready' + (ui.news && ui.news.length ? '</span><ul class="wnl">' + ui.news.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : ' (' + esc(ui.upd) + ')</span>') + '<button id="bUpd">Update now</button></div>' : '') +
     '<div class="sb"><div class="sbt' + (on ? ' on' : '') + '"><span><i></i><b id="sbS">' + statusWord() + '</b></span><span>' + (num1 ? uname() : 'Test page') + '</span></div>' + CN.board.svg(ui.show || '--.-', ui.slam ? 'slam' : '') +
     '<div class="sbm" role="status">' + (num1 ? '<span style="position:absolute;left:-999px">' + ui.show + ' ' + uname() + '</span>' : '') + esc(m0) + (m1 ? '<small>' + esc(m1) + '</small>' : '') + '</div></div>' +
     (ui.warn ? '<div class="warn">' + esc(ui.warn) + '</div>' : '') +
@@ -242,8 +242,8 @@ function checkButton() {
   liveBuild().then(b => { if (!b) return say('Could not check right now'); if (b === APP.build) { const m = 'You have the latest version (' + b + ')'; say(m); toast(m); } else { say('Updating to ' + b + '…'); applyUpdate(b); } }).catch(() => { say('Could not check right now'); toast('Could not check right now'); });
 }
 let lastQuiet = 0;
-function quietUpdateCheck() { if (Date.now() - lastQuiet < 8000 || !navigator.onLine) return; lastQuiet = Date.now(); liveBuild().then(b => { if (!b || b === APP.build || ui.upd === b) return; ui.upd = b; render(); }).catch(() => {}); }
-function afterReload() { if (!st.updTo) return; const want = st.updTo; if (APP.build === want) { st.updTo = null; st.updTries = 0; save(); toast('Updated to ' + APP.build, 3500); } else { const n = (st.updTries || 0) + 1; if (n > 1) { st.updTo = null; st.updTries = 0; save(); return; } st.updTries = n; save(); setTimeout(() => applyUpdate(want), 8000); } }
+function quietUpdateCheck() { if (Date.now() - lastQuiet < 8000 || !navigator.onLine) return; lastQuiet = Date.now(); liveBuild().then(b => { if (!b || b === APP.build || ui.upd === b) return; return WhatsNew.get(b).then(ls => { if (ui.upd === b) return; ui.upd = b; ui.news = ls; render(); }); }).catch(() => {}); }
+function afterReload() { const told = WhatsNew.after(() => ui.mode === 'on' || ui.mode === 'test' || ui.mode === 'starting'); if (!st.updTo) return; const want = st.updTo; if (APP.build === want) { st.updTo = null; st.updTries = 0; save(); if (!told) toast('Updated to ' + APP.build, 3500); } else { const n = (st.updTries || 0) + 1; if (n > 1) { st.updTo = null; st.updTries = 0; save(); return; } st.updTries = n; save(); setTimeout(() => applyUpdate(want), 8000); } }
 addEventListener('online', quietUpdateCheck);
 if ('serviceWorker' in navigator) { navigator.serviceWorker.addEventListener('controllerchange', () => quietUpdateCheck()); addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); }); }
 setTimeout(quietUpdateCheck, 2500);

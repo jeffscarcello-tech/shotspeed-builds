@@ -1,4 +1,5 @@
 // Shared parts of the browser tests. layoutKit is copied from CrankPulse's rideKit.mjs, without its map and ride parts.
+import './no-news.mjs';
 import { createRequire } from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import os from 'node:os'; import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url); export const { chromium } = require('playwright');
 import * as G from '../sounds.mjs';
