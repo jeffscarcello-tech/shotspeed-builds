@@ -96,7 +96,7 @@ function render() {
     shotsCard() + '</div>';
   $('.main').scrollTop = y;
   const go = (id, f) => { const e = $(id); if (e) e.onclick = f; };
-  go('#bUpd', () => applyUpdate(ui.upd)); go('#bHow', howSheet); go('#bSett', () => settings()); go('#bSet', () => setup(1)); go('#bSet2', () => { if (on) stopListen(); render(); setup(1); }); go('#bTest', () => listen('test')); go('#bAgain', () => listen('test')); go('#bGo', () => listen('on')); go('#bStop', () => { stopListen(); render(); });
+  go('#bUpd', () => applyUpdate(ui.upd)); WhatsNew.shown(document.querySelector('.wnl')); go('#bHow', howSheet); go('#bSett', () => settings()); go('#bSet', () => setup(1)); go('#bSet2', () => { if (on) stopListen(); render(); setup(1); }); go('#bTest', () => listen('test')); go('#bAgain', () => listen('test')); go('#bGo', () => listen('on')); go('#bStop', () => { stopListen(); render(); });
   go('#bWave', () => shotSheet(ui.last)); go('#bMiss', () => { const g = geoNow(), r = { i: Date.now().toString(36) + 'x', at: Date.now(), type: st.type, d: g.d, ps: g.ps, pt: g.pt, tc: g.tc, k: 'miss', why: 'silent' }; add(r); render(); toast('Added as a miss'); }); go('#bShare', shareResults); go('#bAll', () => { ui.all = !ui.all; render(); });
   onSeg('tySeg', v => { st.type = v; save(); if (ui.mode === 'on' && ui.show === 'READY') ui.sub = tname(v) + ' shot from ' + dist(st.set.d); render(); });
   $$('.main [data-shot]').forEach(b => { b.onclick = () => shotSheet(b.dataset.shot); });
@@ -231,7 +231,7 @@ function reportSheet(back) {
 }
 
 /* ---------- updates: the server decides (no waiting-service-worker tricks) ---------- */
-const liveBuild = () => fetch('/api/health?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('http'); return r.json(); }).then(j => j.build);
+const liveBuild = () => fetch('/api/health?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('http'); return r.json(); }).then(j => WhatsNew.now(j.build));
 function applyUpdate(build) {
   st.updTo = build; save(); const go = () => caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cannonpulse-')).map(k => caches.delete(k)))).catch(() => {}).then(() => location.reload());
   if (!('serviceWorker' in navigator)) return go();
