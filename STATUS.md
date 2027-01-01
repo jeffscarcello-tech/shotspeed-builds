@@ -5,7 +5,7 @@ Last updated: Dec 31 2026. Stages 0 and 1 are done and on the test site. **Stopp
 ## Installed
 | Site | Address | App build | Server |
 |---|---|---|---|
-| Test | https://cannontest.shotpulse.app | can-20261231a (v0.1.1: what's new list) | loader c1, updater u1 |
+| Test | https://cannontest.shotpulse.app | can-20261231b (v0.1.2: what's new shows once) | loader c1, updater u1 |
 | Live | later: https://cannonpulse.shotpulse.app | none | none |
 
 How to check: https://cannontest.shotpulse.app/api/health shows the build. https://cannon-updater.shotpulse.app shows the last install.
